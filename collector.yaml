@@ -1,0 +1,31 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317 # inside the container; compose.yaml publishes it on 127.0.0.1
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Claude Code exports deltas by default. Prometheus wants running totals.
+  deltatocumulative:
+    max_stale: 24h
+    max_streams: 100000
+  batch: {}
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    metric_expiration: 24h
+  nop: {}
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [deltatocumulative, batch]
+      exporters: [prometheus]
+    # Events are accepted and dropped, so a client that sends them gets no error.
+    logs:
+      receivers: [otlp]
+      exporters: [nop]

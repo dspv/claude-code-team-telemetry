@@ -1,0 +1,35 @@
+name: test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Dashboard JSON matches its source
+        run: python3 tools/dashboard.py && git diff --exit-code
+      - name: Start the stack
+        run: docker compose up -d --quiet-pull
+      - name: Send sample metrics
+        run: |
+          for i in $(seq 1 30); do python3 tools/sample.py && exit 0; sleep 2; done
+          exit 1
+      - name: Every panel shows them
+        run: python3 tools/check.py
+      - name: The token example refuses an export without the token
+        run: |
+          export OTLP_TOKEN=$(openssl rand -hex 32)
+          docker compose -f compose.yaml -f examples/compose.auth.yaml up -d collector
+          sleep 5
+          send() { curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' "$@" \
+            -d '{"resourceMetrics":[]}' http://127.0.0.1:4318/v1/metrics; }
+          test "$(send)" = 401
+          test "$(send -H "Authorization: Bearer $OTLP_TOKEN")" = 200
+      - name: Logs
+        if: failure()
+        run: docker compose logs --tail 100

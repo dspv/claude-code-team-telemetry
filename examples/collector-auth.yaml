@@ -1,0 +1,18 @@
+# Merged over collector.yaml: the collector then refuses any export without the token.
+# See "Before it listens on a network" in README.md.
+extensions:
+  bearertokenauth:
+    token: ${env:OTLP_TOKEN}
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        auth:
+          authenticator: bearertokenauth
+      http:
+        auth:
+          authenticator: bearertokenauth
+
+service:
+  extensions: [bearertokenauth]

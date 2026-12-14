@@ -1,0 +1,799 @@
+{
+  "uid": "claude-code-team",
+  "title": "Claude Code: team",
+  "tags": [
+    "claude-code"
+  ],
+  "schemaVersion": 41,
+  "editable": false,
+  "refresh": "1m",
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "user",
+        "label": "User id",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": {
+          "query": "label_values(claude_code_session_count_total, user_id)",
+          "refId": "user"
+        },
+        "definition": "label_values(claude_code_session_count_total, user_id)",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Cost (estimate)",
+      "description": "claude_code.cost.usage. Claude Code's own estimate, not the invoice.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tokens",
+      "description": "claude_code.token.usage, all types.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Sessions started",
+      "description": "claude_code.session.count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(clamp_min(max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Commits",
+      "description": "claude_code.commit.count: commits made via Claude Code.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(clamp_min(max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Pull requests",
+      "description": "claude_code.pull_request.count: created by Claude Code.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(clamp_min(max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Lines changed",
+      "description": "claude_code.lines_of_code.count, added plus removed.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        },
+        "colorMode": "none"
+      }
+    },
+    {
+      "id": 7,
+      "type": "bargauge",
+      "title": "Cost by user (estimate)",
+      "description": "claude_code.cost.usage. Claude Code's own estimate, not the invoice.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 8,
+      "type": "bargauge",
+      "title": "Cost by model (estimate)",
+      "description": "claude_code.cost.usage. Claude Code's own estimate, not the invoice.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (model) (clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Cost over time, by model (estimate)",
+      "description": "claude_code.cost.usage. Claude Code's own estimate, not the invoice.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (model) (clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__interval]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__interval) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__interval]) * 0), 0))",
+          "refId": "A",
+          "range": true,
+          "legendFormat": "{{model}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "currencyUSD",
+          "decimals": 2,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "interval": "1m"
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Tokens by user",
+      "description": "claude_code.token.usage.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "bargauge",
+      "title": "Tokens by model and type",
+      "description": "claude_code.token.usage: input, output, cacheRead, cacheCreation.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (model, type) (clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{model}} {{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "Tokens over time, by type",
+      "description": "claude_code.token.usage.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (type) (clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__interval]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__interval) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__interval]) * 0), 0))",
+          "refId": "A",
+          "range": true,
+          "legendFormat": "{{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 70,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {},
+      "interval": "1m"
+    },
+    {
+      "id": 13,
+      "type": "bargauge",
+      "title": "Sessions by user",
+      "description": "claude_code.session.count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 14,
+      "type": "bargauge",
+      "title": "Commits by user",
+      "description": "claude_code.commit.count. The metric has no model.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 15,
+      "type": "bargauge",
+      "title": "Pull requests by user",
+      "description": "claude_code.pull_request.count. The metric has no model.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 36,
+        "w": 8,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{user}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 16,
+      "type": "bargauge",
+      "title": "Lines by user",
+      "description": "claude_code.lines_of_code.count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (user, type) (label_replace(label_replace(clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{user}} {{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 17,
+      "type": "bargauge",
+      "title": "Lines by model",
+      "description": "claude_code.lines_of_code.count.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 44,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum by (model, type) (clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0))",
+          "refId": "A",
+          "instant": true,
+          "range": false,
+          "legendFormat": "{{model}} {{type}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    }
+  ]
+}

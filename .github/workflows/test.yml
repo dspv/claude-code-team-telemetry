@@ -30,6 +30,14 @@ jobs:
             -d '{"resourceMetrics":[]}' http://127.0.0.1:4318/v1/metrics; }
           test "$(send)" = 401
           test "$(send -H "Authorization: Bearer $OTLP_TOKEN")" = 200
+      - name: The sign-in example closes Grafana to visitors
+        run: |
+          export OTLP_TOKEN=$(openssl rand -hex 32) GRAFANA_ADMIN_PASSWORD=$(openssl rand -hex 16)
+          docker compose -f compose.yaml -f examples/compose.login.yaml up -d grafana
+          url=http://127.0.0.1:3000/api/dashboards/uid/claude-code-team
+          for i in $(seq 1 30); do test "$(curl -s -o /dev/null -w '%{http_code}' $url)" = 401 && break; sleep 2; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' $url)" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -u "admin:$GRAFANA_ADMIN_PASSWORD" $url)" = 200
       - name: Logs
         if: failure()
         run: docker compose logs --tail 100

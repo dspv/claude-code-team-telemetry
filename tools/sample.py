@@ -46,8 +46,8 @@ def payload(start, end):
                                                    "metrics": metrics}]}]}
 
 
-# Two exports, so that the running total has to add them.
-for _ in range(2):
+# Two exports by default, so that the running total has to add them.
+for _ in range(int(sys.argv[2]) if len(sys.argv) > 2 else 2):
     end = time.time_ns()
     req = urllib.request.Request(ENDPOINT, json.dumps(payload(end - 5_000_000_000, end)).encode(),
                                  {"Content-Type": "application/json"})

@@ -39,10 +39,11 @@ services:
       GF_USERS_ALLOW_SIGN_UP: "false"
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
-      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/claude-code.json
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/claude-dashboards/claude-code.json
     volumes:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
-      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+      - ./grafana/dashboards:/etc/claude-dashboards:ro
     ports:
       - "127.0.0.1:3000:3000"
     depends_on: [prometheus]
@@ -50,3 +51,4 @@ services:
 
 volumes:
   prometheus-data:
+  grafana-data:

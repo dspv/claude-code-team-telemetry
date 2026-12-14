@@ -52,24 +52,35 @@ metrics only.
 
 ## Before it listens on a network
 
-As shipped, nothing outside the host can reach it. To receive from a team:
+As shipped, nothing outside the host can reach it. To look at the dashboard from your laptop you
+need no change at all: `ssh -L 3000:127.0.0.1:3000 you@the-host`, then open
+<http://127.0.0.1:3000>.
 
-- **Require a token.** This starts the collector with [`examples/collector-auth.yaml`](examples/collector-auth.yaml):
+To receive from a team, put this in a file named `.env` next to `compose.yaml`, so that every later
+`docker compose` command keeps both protections:
 
-  ```sh
-  export OTLP_TOKEN=$(openssl rand -hex 32)   # keep it in your secret store
-  docker compose -f compose.yaml -f examples/compose.auth.yaml up -d
-  ```
+```sh
+COMPOSE_FILE=compose.yaml:examples/compose.auth.yaml:examples/compose.login.yaml
+OTLP_TOKEN=<output of: openssl rand -hex 32>
+GRAFANA_ADMIN_PASSWORD=<a long password of your own>
+```
 
+Then run `docker compose up -d`.
+
+- **The collector now requires the token** ([`examples/collector-auth.yaml`](examples/collector-auth.yaml)).
   Add `"OTEL_EXPORTER_OTLP_HEADERS": "Authorization=Bearer <token>"` to `managed-settings.json`.
   Every developer's machine then holds the token, so treat it as a filter, not as identity.
-- **Encrypt.** Set `tls` (`cert_file`, `key_file`) on the collector's receivers, or put a TLS proxy
-  in front, and use `https://` in the endpoint.
-- **Publish only the collector.** In `compose.yaml` change `127.0.0.1:4317` and `127.0.0.1:4318` to
-  an address the team can reach. Leave Prometheus on `127.0.0.1`: it has no login here.
-- **Grafana.** Before anyone else can reach port 3000, remove the anonymous and disabled-login
-  variables in `compose.yaml` and set up sign-in ([Grafana's docs][grafana-auth]). As shipped, any
-  visitor can read every metric, email addresses included.
+- **Grafana now asks for a sign-in** ([`examples/compose.login.yaml`](examples/compose.login.yaml)):
+  user `admin` and your password. The password is applied when Grafana first creates the account. If
+  you had already started the stack, run `docker compose down` and
+  `docker volume rm claude-code-team-telemetry_grafana-data` once. For more accounts or single
+  sign-on see [Grafana's docs][grafana-auth].
+- **Encrypt.** The token and the metrics travel in clear text until you set `tls` (`cert_file`,
+  `key_file`) on the collector's receivers or put a TLS proxy in front. Then use `https://` in the
+  endpoint. The same goes for Grafana.
+- **Publish only what is needed.** In `compose.yaml` change `127.0.0.1` for ports 4317 and 4318, and
+  for 3000 if you want Grafana reachable, to an address the team can reach. Leave Prometheus on
+  `127.0.0.1`: it has no login here. Ports published by Docker are not filtered by `ufw`.
 
 ## What the dashboard counts
 
@@ -91,34 +102,48 @@ billing data, see Manage costs for your organization."
 of the installation. Commits, pull requests and sessions have no model, so they are split by user
 only. The filter at the top is by `user.id`.
 
+Sessions are starts, resumes and continues; the `claude agents` view is left out.
+
 Totals are the growth of running totals inside the chosen range. A range that spans a restart of the
-collector, or a session that resumes after more than a day of silence, can read low.
+collector, or a session that resumes after more than a day of silence, can read low. A range that
+begins after Prometheus was down for more than a day can read high.
+
+The kit has not been load-tested. A finished session stays in Prometheus's scrape for a day, so with
+many developers and long ranges the queries get heavier.
 
 Metrics are kept for 90 days (`RETENTION=180d docker compose up -d` to change it).
 
 ## What leaves a developer's machine
 
 With these settings, metrics only, to your collector. According to [Monitoring][monitoring]
-(read 2026-12-14) they carry:
+(read 2026-12-14) they can carry:
 
-- `user.id`, and when signed in: `user.email`, `user.account_uuid`, `user.account_id`,
-  `organization.id`;
-- `session.id`, `terminal.type`, and on some metrics the model, effort, query source, and names of
-  skills, plugins, agents and MCP servers (some replaced by `custom` or `third-party` unless tool
-  details are on);
-- `service.name`, `service.version`, `os.type`, `os.version`, `host.arch`.
+- who: `user.id`, and when signed in `user.email`, `user.account_uuid`, `user.account_id`,
+  `organization.id`; `user.groups` behind a Claude apps gateway;
+- the session: `session.id`, `ccr.session.id`, `start_type`, `terminal.type`, `client.platform`;
+- the work: `model`, `type`, `query_source`, `speed`, `effort`; on edit decisions `tool_name`,
+  `decision`, `source` and `language`;
+- names of agents, skills, plugins, marketplaces, MCP servers and tools. Some are replaced by
+  `custom` or `third-party`, but **names of your own skills are sent as they are**;
+- the machine: `service.name`, `service.version`, `os.type`, `os.version`, `host.arch`,
+  `wsl.version`;
+- anything you put in `OTEL_RESOURCE_ATTRIBUTES`.
 
 A test run of Claude Code 2.1.346 on 2026-12-14 also sent attributes named `anthropic.plan`,
 `anthropic.provider` and `anthropic.custom_base_url`, and `canonical_model`, which that page does
 not list. Look at what your own version sends before you promise your developers anything.
 
-To drop the email address before it is stored, add this processor to `collector.yaml` and put
+To drop the email address and account ids before they are stored, add this processor to `collector.yaml` and put
 `attributes/no-email` first in the metrics pipeline's `processors`:
 
 ```yaml
   attributes/no-email:
     actions:
       - key: user.email
+        action: delete
+      - key: user.account_uuid
+        action: delete
+      - key: user.account_id
         action: delete
 ```
 
@@ -140,7 +165,7 @@ Sources: [Monitoring][monitoring], read 2026-12-14.
 
 The [workflow](.github/workflows/test.yml) starts the stack, sends invented metrics twice, runs every
 panel's query and compares each total with what was sent, and checks that the token example refuses
-an export without the token. The dashboard JSON is written by [`tools/dashboard.py`](tools/dashboard.py).
+an export without the token and the sign-in example refuses a visitor. The dashboard JSON is written by [`tools/dashboard.py`](tools/dashboard.py).
 
 ## Licence
 
@@ -148,7 +173,7 @@ MIT.
 
 ---
 
-**Our own product.** We make Caprock. Caprock Teams keeps what this stream does not: what each merged
+**Our own product.** We make Caprock. With the free Caprock app on each developer's machine, Caprock Teams keeps what this stream does not: what each merged
 pull request and release cost, by repository and branch, whichever coding agent ran it, as an estimate
 at list price, on a server you run. Free for up to 5 developers:
 <https://caprock.dev/teams/?ref=otel-kit#pricing>

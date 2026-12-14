@@ -2,6 +2,7 @@
 """After tools/sample.py: runs every panel's query and compares the totals with what was sent."""
 import json
 import pathlib
+import subprocess
 import sys
 import time
 import urllib.parse
@@ -46,13 +47,24 @@ def check():
     return wrong
 
 
+def check_range_start():
+    """A range that begins after a series did must count only what came inside it."""
+    time.sleep(40)
+    subprocess.run([sys.executable, str(ROOT / "tools/sample.py"), "http://127.0.0.1:4318/v1/metrics", "1"], check=True)
+    time.sleep(20)
+    panels = json.loads((ROOT / "grafana/dashboards/claude-code.json").read_text())["panels"]
+    expr = next(p for p in panels if p["title"] == "Cost (estimate)")["targets"][0]["expr"]
+    got = float(query(expr.replace("$__range", "30s"))[0]["value"][1])
+    return [] if abs(got - 7.5) < 1e-6 else [f"a range that starts mid-series: expected 7.5, got {got}"]
+
+
 wrong = ["not run"]
 for _ in range(30):
     try:
         wrong = check()
     except OSError as e:
         wrong = [f"not ready: {e}"]
-    if not wrong:
+    if not wrong and not (wrong := check_range_start()):
         print("every panel shows the sample totals, and Grafana serves the dashboard")
         sys.exit(0)
     time.sleep(5)

@@ -6,7 +6,7 @@
   ],
   "schemaVersion": 41,
   "editable": false,
-  "refresh": "1m",
+  "refresh": "5m",
   "time": {
     "from": "now-7d",
     "to": "now"
@@ -59,7 +59,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "expr": "sum(clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -103,7 +103,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "expr": "sum(clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -112,8 +112,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -130,7 +129,7 @@
       "id": 3,
       "type": "stat",
       "title": "Sessions started",
-      "description": "claude_code.session.count.",
+      "description": "claude_code.session.count: starts, resumes and continues. The agents view is left out.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -147,7 +146,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(clamp_min(max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "expr": "sum(clamp_min(max_over_time(claude_code_session_count_total{user_id=~\"$user\",start_type!=\"agents_view\"}[$__range]) - (last_over_time(claude_code_session_count_total{user_id=~\"$user\",start_type!=\"agents_view\"}[24h] offset $__range) or max_over_time(claude_code_session_count_total{user_id=~\"$user\",start_type!=\"agents_view\"}[$__range]) * 0), 0)) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -156,8 +155,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -191,7 +189,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(clamp_min(max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "expr": "sum(clamp_min(max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -200,8 +198,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -235,7 +232,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(clamp_min(max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "expr": "sum(clamp_min(max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -244,8 +241,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -279,7 +275,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
+          "expr": "sum(clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)) or vector(0)",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -288,8 +284,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -323,7 +318,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "expr": "sort_desc(sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\")))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -368,7 +363,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (model) (clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0))",
+          "expr": "sort_desc(sum by (model) (clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__range]) * 0), 0)))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -413,7 +408,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (model) (clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__interval]) - (max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[10m] offset $__interval) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__interval]) * 0), 0))",
+          "expr": "sum by (model) (clamp_min(max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__interval]) - (last_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[24h] offset $__interval) or max_over_time(claude_code_cost_usage_USD_total{user_id=~\"$user\"}[$__interval]) * 0), 0))",
           "refId": "A",
           "range": true,
           "legendFormat": "{{model}}"
@@ -457,7 +452,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "expr": "sort_desc(sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\")))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -466,8 +461,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -502,7 +496,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (model, type) (clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0))",
+          "expr": "sort_desc(sum by (model, type) (clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__range]) * 0), 0)))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -511,8 +505,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -547,7 +540,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (type) (clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__interval]) - (max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[10m] offset $__interval) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__interval]) * 0), 0))",
+          "expr": "sum by (type) (clamp_min(max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__interval]) - (last_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[24h] offset $__interval) or max_over_time(claude_code_token_usage_tokens_total{user_id=~\"$user\"}[$__interval]) * 0), 0))",
           "refId": "A",
           "range": true,
           "legendFormat": "{{type}}"
@@ -556,7 +549,6 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
-          "decimals": 0,
           "custom": {
             "drawStyle": "bars",
             "fillOpacity": 70,
@@ -574,7 +566,7 @@
       "id": 13,
       "type": "bargauge",
       "title": "Sessions by user",
-      "description": "claude_code.session.count.",
+      "description": "claude_code.session.count: starts, resumes and continues. The agents view is left out.",
       "datasource": {
         "type": "prometheus",
         "uid": "prometheus"
@@ -591,7 +583,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_session_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "expr": "sort_desc(sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_session_count_total{user_id=~\"$user\",start_type!=\"agents_view\"}[$__range]) - (last_over_time(claude_code_session_count_total{user_id=~\"$user\",start_type!=\"agents_view\"}[24h] offset $__range) or max_over_time(claude_code_session_count_total{user_id=~\"$user\",start_type!=\"agents_view\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\")))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -600,8 +592,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -636,7 +627,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "expr": "sort_desc(sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_commit_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\")))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -645,8 +636,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -681,7 +671,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "expr": "sort_desc(sum by (user) (label_replace(label_replace(clamp_min(max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_pull_request_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\")))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -690,8 +680,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -726,7 +715,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (user, type) (label_replace(label_replace(clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\"))",
+          "expr": "sort_desc(sum by (user, type) (label_replace(label_replace(clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0), \"user\", \"$1\", \"user_id\", \"(.+)\"), \"user\", \"$1\", \"user_email\", \"(.+)\")))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -735,8 +724,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },
@@ -771,7 +759,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (model, type) (clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[10m] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0))",
+          "expr": "sort_desc(sum by (model, type) (clamp_min(max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) - (last_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[24h] offset $__range) or max_over_time(claude_code_lines_of_code_count_total{user_id=~\"$user\"}[$__range]) * 0), 0)))",
           "refId": "A",
           "instant": true,
           "range": false,
@@ -780,8 +768,7 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short",
-          "decimals": 0
+          "unit": "short"
         },
         "overrides": []
       },

@@ -2,6 +2,6 @@ services:
   collector:
     command: ["--config=/etc/otelcol/config.yaml", "--config=/etc/otelcol/auth.yaml"]
     environment:
-      OTLP_TOKEN: ${OTLP_TOKEN:?set OTLP_TOKEN, for example: export OTLP_TOKEN=$(openssl rand -hex 32)}
+      OTLP_TOKEN: "${OTLP_TOKEN:?set OTLP_TOKEN first, for example with openssl rand -hex 32}"
     volumes:
       - ./examples/collector-auth.yaml:/etc/otelcol/auth.yaml:ro

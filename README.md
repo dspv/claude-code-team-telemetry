@@ -1,8 +1,9 @@
-# Claude Code team telemetry
+# Self-hosted dashboard for a team's Claude Code usage and cost
 
-Claude Code can report its usage by OpenTelemetry. This is what a team needs to receive it on its
-own machines: an OpenTelemetry Collector, Prometheus, a Grafana dashboard that loads by itself, and
-the managed settings that point developers' machines at it.
+This is a self-hosted dashboard that shows a team's Claude Code usage and estimated cost, by user and
+by model, on the team's own machines. `docker compose up -d` starts an OpenTelemetry Collector,
+Prometheus and a Grafana dashboard that loads by itself, and an example managed settings file points
+developers' machines at it.
 
 Not made or endorsed by Anthropic. "Claude Code" is Anthropic's product name.
 
